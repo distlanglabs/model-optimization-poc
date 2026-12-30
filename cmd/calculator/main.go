@@ -116,14 +116,22 @@ func run(port uint) error {
 		for _, x := range r.Executions {
 			elapsed += x.Duration
 		}
-		fmt.Printf("%s pass=%t duration=%s input=%s output=%s cached=%s tools=%d reportedUSD=%s verification=%.1f\n", r.Model, r.Evaluation.Passed, elapsed.Round(time.Millisecond), value(m.Input), value(m.Output), value(m.Cached), m.ToolCalls, value(m.CostUSD), r.Assessment.Scores["verification"])
+		version := "unknown"
+		if r.Model.Pricing != nil {
+			version = r.Model.Pricing.Version
+		}
+		fmt.Printf("%s pass=%t duration=%s input=%s output=%s cached=%s reasoning=%s tools=%d reportedUSD=%s estimatedUSD=%s pricing=%s verification=%.1f\n",
+			r.Model, r.Evaluation.Passed, elapsed.Round(time.Millisecond), value(m.Input), value(m.Output), value(m.Cached), value(m.Reasoning), m.ToolCalls, value(m.ReportedUSD), value(m.EstimatedUSD), version, r.Assessment.Scores["verification"])
 	}
 	return err
 }
 
-func value[T any](p *T) string {
+func value[T int64 | float64](p *T) string {
 	if p == nil {
 		return "unknown"
+	}
+	if amount, ok := any(*p).(float64); ok {
+		return fmt.Sprintf("%.10g", amount)
 	}
 	return fmt.Sprint(*p)
 }

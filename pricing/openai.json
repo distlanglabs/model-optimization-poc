@@ -1,0 +1,272 @@
+{
+  "provider": "openai",
+  "source": "https://developers.openai.com/api/docs/pricing.md",
+  "version": "openai-12965c3376e6",
+  "models": {
+    "gpt-4.1": {
+      "input": 2,
+      "cached": 0.5,
+      "output": 8
+    },
+    "gpt-4.1-fast": {
+      "input": 3.5,
+      "cached": 0.875,
+      "output": 14
+    },
+    "gpt-4.1-mini": {
+      "input": 0.4,
+      "cached": 0.1,
+      "output": 1.6
+    },
+    "gpt-4.1-mini-fast": {
+      "input": 0.7,
+      "cached": 0.175,
+      "output": 2.8
+    },
+    "gpt-4o": {
+      "input": 2.5,
+      "cached": 1.25,
+      "output": 10
+    },
+    "gpt-4o-fast": {
+      "input": 4.25,
+      "cached": 2.125,
+      "output": 17
+    },
+    "gpt-4o-mini": {
+      "input": 0.15,
+      "cached": 0.075,
+      "output": 0.6
+    },
+    "gpt-4o-mini-fast": {
+      "input": 0.25,
+      "cached": 0.125,
+      "output": 1
+    },
+    "gpt-5": {
+      "input": 1.25,
+      "cached": 0.125,
+      "output": 10
+    },
+    "gpt-5-fast": {
+      "input": 2.5,
+      "cached": 0.25,
+      "output": 20
+    },
+    "gpt-5-mini": {
+      "input": 0.25,
+      "cached": 0.025,
+      "output": 2
+    },
+    "gpt-5-mini-fast": {
+      "input": 0.45,
+      "cached": 0.045,
+      "output": 3.6
+    },
+    "gpt-5-nano": {
+      "input": 0.05,
+      "cached": 0.005,
+      "output": 0.4
+    },
+    "gpt-5-pro": {
+      "input": 15,
+      "cached": 0,
+      "output": 120
+    },
+    "gpt-5.1": {
+      "input": 1.25,
+      "cached": 0.125,
+      "output": 10
+    },
+    "gpt-5.1-fast": {
+      "input": 2.5,
+      "cached": 0.25,
+      "output": 20
+    },
+    "gpt-5.2": {
+      "input": 1.75,
+      "cached": 0.175,
+      "output": 14
+    },
+    "gpt-5.2-fast": {
+      "input": 3.5,
+      "cached": 0.35,
+      "output": 28
+    },
+    "gpt-5.2-pro": {
+      "input": 21,
+      "cached": 0,
+      "output": 168
+    },
+    "gpt-5.4": {
+      "input": 2.5,
+      "cached": 0.25,
+      "output": 15
+    },
+    "gpt-5.4-fast": {
+      "input": 5,
+      "cached": 0.5,
+      "output": 30
+    },
+    "gpt-5.4-mini": {
+      "input": 0.75,
+      "cached": 0.075,
+      "output": 4.5
+    },
+    "gpt-5.4-mini-fast": {
+      "input": 1.5,
+      "cached": 0.15,
+      "output": 9
+    },
+    "gpt-5.4-nano": {
+      "input": 0.2,
+      "cached": 0.02,
+      "output": 1.25
+    },
+    "gpt-5.4-pro": {
+      "input": 30,
+      "cached": 0,
+      "output": 180
+    },
+    "gpt-5.5": {
+      "input": 5,
+      "cached": 0.5,
+      "output": 30
+    },
+    "gpt-5.5-fast": {
+      "input": 12.5,
+      "cached": 1.25,
+      "output": 75
+    },
+    "gpt-5.5-pro": {
+      "input": 30,
+      "cached": 0,
+      "output": 180
+    },
+    "gpt-5.6-luna": {
+      "input": 0.2,
+      "cached": 0.02,
+      "output": 1.2
+    },
+    "gpt-5.6-luna-fast": {
+      "input": 0.4,
+      "cached": 0.04,
+      "output": 2.4
+    },
+    "gpt-5.6-sol": {
+      "input": 5,
+      "cached": 0.5,
+      "output": 30
+    },
+    "gpt-5.6-sol-fast": {
+      "input": 10,
+      "cached": 1,
+      "output": 60
+    },
+    "gpt-5.6-terra": {
+      "input": 2,
+      "cached": 0.2,
+      "output": 12
+    },
+    "gpt-5.6-terra-fast": {
+      "input": 4,
+      "cached": 0.4,
+      "output": 24
+    },
+    "gpt-6-astra": {
+      "input": 10,
+      "cached": 1,
+      "output": 50
+    },
+    "gpt-6-astra-fast": {
+      "input": 20,
+      "cached": 2,
+      "output": 100
+    },
+    "gpt-6-luna": {
+      "input": 0.1,
+      "cached": 0.01,
+      "output": 0.5
+    },
+    "gpt-6-luna-fast": {
+      "input": 0.2,
+      "cached": 0.02,
+      "output": 1
+    },
+    "gpt-6-sol": {
+      "input": 2,
+      "cached": 0.2,
+      "output": 10
+    },
+    "gpt-6-sol-fast": {
+      "input": 4,
+      "cached": 0.4,
+      "output": 20
+    },
+    "gpt-6.1-sol": {
+      "input": 2,
+      "cached": 0.1,
+      "output": 10
+    },
+    "gpt-6.1-sol-fast": {
+      "input": 4,
+      "cached": 0.2,
+      "output": 20
+    },
+    "gpt-6.1-terra": {
+      "input": 1,
+      "cached": 0.05,
+      "output": 5
+    },
+    "gpt-6.1-terra-fast": {
+      "input": 2,
+      "cached": 0.1,
+      "output": 10
+    },
+    "gpt-6.2-astra": {
+      "input": 8,
+      "cached": 0.4,
+      "output": 40
+    },
+    "gpt-6.2-astra-fast": {
+      "input": 16,
+      "cached": 0.8,
+      "output": 80
+    },
+    "gpt-6.2-sol": {
+      "input": 2,
+      "cached": 0.1,
+      "output": 10
+    },
+    "gpt-6.2-sol-fast": {
+      "input": 4,
+      "cached": 0.2,
+      "output": 20
+    },
+    "gpt-6.3-astra": {
+      "input": 8,
+      "cached": 0.4,
+      "output": 40
+    },
+    "gpt-6.3-astra-fast": {
+      "input": 16,
+      "cached": 0.8,
+      "output": 80
+    },
+    "o3": {
+      "input": 2,
+      "cached": 0.5,
+      "output": 8
+    },
+    "o3-fast": {
+      "input": 3.5,
+      "cached": 0.875,
+      "output": 14
+    },
+    "o3-pro": {
+      "input": 20,
+      "cached": 0,
+      "output": 120
+    }
+  }
+}

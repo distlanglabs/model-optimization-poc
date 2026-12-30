@@ -68,7 +68,9 @@ Inside each runner:
 
 `RunRecord` holds the run ID, harness and model configuration, starting project revision, session policy, ordered executions, observations keyed by session ID, and independent evaluation results.
 
-Each `ExecutionResult` links a prompt to its response, elapsed time, session ID and interaction ID. For shared sessions, fetch the final snapshot once per distinct session after the series. Store input, output and cached tokens, tool calls, cost, and evaluator version alongside the scores. Preserve missing measurements as unknown.
+Each `ExecutionResult` links a prompt to its response, elapsed time, session ID and interaction ID. For shared sessions, fetch the final snapshot once per distinct session after the series. Store input, output, cached and reasoning tokens, tool calls, cost, and evaluator version alongside the scores. Preserve missing measurements as unknown.
+
+`Runner` copies the rates, version and source into `RunRecord.Model.Pricing`. Set `Model.Pricing` to override the embedded provider/model lookup for an experiment. An override replaces all three rates. `Metrics.ReportedUSD` comes from the debugger; `Metrics.EstimatedUSD` uses the final session totals once. The local debugger uses zero for unavailable reported cost, so the calculator displays that value as unknown. Missing token counts or missing pricing also leave the estimate unknown.
 
 Keep execution quality and task correctness separate. A high debugger score can help rank verified demonstrations later. Only the independent evaluator decides whether the task passed. An unavailable debugger or a crashed test command should be recorded as an infrastructure error, distinct from an incorrect patch.
 

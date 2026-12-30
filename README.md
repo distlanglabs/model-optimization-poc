@@ -23,12 +23,24 @@ OpenCode uses its existing local sign-in. Do not put tokens or configuration in 
 
 ### Calculator smoke test, 2026-12-30
 
-| Model | Go tests | Prompt time | Input tokens | Output tokens | Cached tokens | Tool calls | Debugger verification |
+| Model | Go tests | Prompt time | Input tokens | Cached tokens | Output tokens | Tool calls | Estimated USD |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| GPT-6.1 Terra | Pass | 14.642 s | 10,648 | 277 | 8,576 | 4 | 65/100 |
-| GPT-6.3 Astra | Pass | 18.941 s | 13,788 | 237 | 11,221 | 4 | 65/100 |
+| GPT-6.1 Terra | Pass | 13.512 s | 10,648 | 8,576 | 277 | 4 | $0.0038858 |
+| GPT-6.3 Astra | Pass | 15.638 s | 11,293 | 8,822 | 219 | 3 | $0.0320568 |
 
-One final sandboxed run per model, Terra first. Each session contained six model calls. Time sums the two OpenCode commands, excluding independent tests. Tokens are debugger session totals; cached tokens are shown separately. Neither session reported usable cost. The debugger's `agent-debugger-deterministic-v1` verification score describes agent behavior; both agents were told to leave testing to the evaluator. This small task checks the integration and cannot establish a general model ranking.
+One sandboxed pricing run per model, Terra first (six model calls), then Astra (five). Time sums the two OpenCode commands, excluding independent tests. Input totals include cached tokens. The debugger recorded zero reasoning tokens and a verification score of 65/100 for each session. Both agents were told to leave testing to the evaluator. Neither provider-reported cost was available. This small task checks the integration and cannot establish a general model ranking.
+
+### How cost is estimated
+
+The runner embeds [OpenAI pricing](pricing/openai.json) from the Distlang metrics service. Snapshot `openai-12965c3376e6` lists Terra at $1 / $0.05 / $5 and Astra at $8 / $0.40 / $40 per million uncached input, cached input and output tokens, respectively. The calculator prints the snapshot version and keeps the provider-reported amount separate from the estimate.
+
+```text
+estimated USD = (max(input - cached, 0) × input rate
+                 + cached × cached rate
+                 + (output + reasoning) × output rate) / 1,000,000
+```
+
+These are list-price estimates. Actual charges depend on the provider and account terms. See [pricing overrides](ARCHITECTURE.md#what-to-record) for custom rates.
 
 ## The idea
 

@@ -40,6 +40,7 @@ type snapshot struct {
 	Input        *int64   `json:"input_tokens"`
 	Output       *int64   `json:"output_tokens"`
 	Cached       *int64   `json:"cached_tokens"`
+	Reasoning    *int64   `json:"reasoning_tokens"`
 	Cost         *float64 `json:"total_cost_usd"`
 	Interactions []struct {
 		ID, Prompt, Status string
@@ -79,7 +80,7 @@ func (d debugger) GetSession(ctx context.Context, id string) (*bench.Session, er
 			if s.Cost != nil && *s.Cost == 0 {
 				s.Cost = nil
 			}
-			result := &bench.Session{ID: s.ID, Metrics: bench.Metrics{Input: s.Input, Output: s.Output, Cached: s.Cached, CostUSD: s.Cost}}
+			result := &bench.Session{ID: s.ID, Metrics: bench.Metrics{Input: s.Input, Output: s.Output, Cached: s.Cached, Reasoning: s.Reasoning, ReportedUSD: s.Cost}}
 			for _, i := range s.Interactions {
 				result.Interactions = append(result.Interactions, bench.Interaction{ID: i.ID, Prompt: i.Prompt})
 				for _, step := range i.Steps {

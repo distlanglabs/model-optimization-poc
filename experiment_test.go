@@ -33,7 +33,8 @@ func (f *fake) Execute(_ context.Context, w *Workspace, p Prompt) (ExecutionResu
 func (f *fake) GetSession(_ context.Context, id string) (*Session, error) {
 	f.snapshots++
 	in, out, cost := int64(20), int64(5), 0.01
-	return &Session{id, f.turns, Metrics{Input: &in, Output: &out, CostUSD: &cost}}, nil
+	cached, reasoning := int64(10), int64(2)
+	return &Session{id, f.turns, Metrics{Input: &in, Output: &out, Cached: &cached, Reasoning: &reasoning, ReportedUSD: &cost}}, nil
 }
 func (f *fake) GetEvaluation(context.Context, string) (*SessionEvaluation, error) {
 	return &SessionEvaluation{"fake", map[string]float64{"verification": 100}}, nil
@@ -51,7 +52,7 @@ func TestExperimentRunsInIsolation(t *testing.T) {
 	var e Experiment
 	agents := []*fake{{t: t, id: "teacher"}, {t: t, id: "student"}}
 	for _, f := range agents {
-		e.Runners = append(e.Runners, Runner{ID: f.id, Harness: f, Debugger: f, Evaluator: fileCheck{}, Project: project, Prompts: prompts})
+		e.Runners = append(e.Runners, Runner{ID: f.id, Model: Model{Provider: "openai", Name: "gpt-6.1-terra"}, Harness: f, Debugger: f, Evaluator: fileCheck{}, Project: project, Prompts: prompts})
 	}
 	runs, err := e.Run(context.Background())
 	if err != nil {
@@ -66,7 +67,10 @@ func TestExperimentRunsInIsolation(t *testing.T) {
 			t.Fatal("workspace left behind")
 		}
 		m := r.Session.Metrics
-		if len(r.Executions) != 2 || f.snapshots != 1 || *m.Input != 20 || *m.Output != 5 || *m.CostUSD != 0.01 || r.Assessment.Scores["verification"] != 100 || r.Evaluation.Passed != (i == 0) {
+		if m.EstimatedUSD == nil || *m.EstimatedUSD != 0.0000455 || *m.ReportedUSD != 0.01 {
+			t.Fatal("unexpected session costs", m)
+		}
+		if len(r.Executions) != 2 || f.snapshots != 1 || *m.Input != 20 || *m.Output != 5 || r.Assessment.Scores["verification"] != 100 || r.Evaluation.Passed != (i == 0) {
 			t.Fatal("unexpected run", r)
 		}
 		for j, x := range r.Executions {

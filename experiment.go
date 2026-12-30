@@ -22,7 +22,10 @@ type Evaluator interface {
 
 type Prompt struct{ ID, Text string }
 type PromptSeries []Prompt
-type Model struct{ Provider, Name, Revision, AdapterChecksum string }
+type Model struct {
+	Provider, Name, Revision, AdapterChecksum string
+	Pricing                                   *Pricing
+}
 
 func (m Model) String() string { return m.Provider + "/" + m.Name }
 
@@ -38,9 +41,9 @@ type ExecutionResult struct {
 	Duration                           time.Duration
 }
 type Metrics struct {
-	Input, Output, Cached *int64
-	CostUSD               *float64
-	ToolCalls             int
+	Input, Output, Cached, Reasoning *int64
+	ReportedUSD, EstimatedUSD        *float64
+	ToolCalls                        int
 }
 type Interaction struct{ ID, Prompt string }
 type Session struct {
@@ -88,7 +91,7 @@ func (e Experiment) Run(ctx context.Context) ([]RunRecord, error) {
 }
 
 func (r Runner) Run(ctx context.Context) (record RunRecord, err error) {
-	record = RunRecord{ID: r.ID, Harness: fmt.Sprintf("%T", r.Harness), Model: r.Model, Revision: r.Project.Revision, Policy: "continuous"}
+	record = RunRecord{ID: r.ID, Harness: fmt.Sprintf("%T", r.Harness), Model: r.Model.withPricing(), Revision: r.Project.Revision, Policy: "continuous"}
 	dir, err := os.MkdirTemp("", "benchmark-")
 	if err != nil {
 		return record, err
@@ -140,6 +143,7 @@ func (r Runner) Run(ctx context.Context) (record RunRecord, err error) {
 		seen[v.ID] = true
 		x.InteractionID = v.ID
 	}
+	s.Metrics.EstimatedUSD = record.Model.Pricing.Estimate(s.Metrics)
 	record.Assessment, err = r.Debugger.GetEvaluation(ctx, s.ID)
 	if err != nil {
 		return record, err
