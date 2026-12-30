@@ -10,7 +10,9 @@ With Go 1.21 or later, run `go test ./...` offline. [TestExperimentRunsInIsolati
 
 ### Concurrent cache and latency
 
-The [cache benchmark](benchmarks/cache/README.md) asks each model to evolve a generic cache through LRU eviction, expiration, concurrency and request deduplication. It repeats hidden tests under the race detector after every prompt. Agent Debugger supplies model first-token latency, time to first edit, model and tool durations, and token counts. The CLI supplies time to visible output, silence between updates and elapsed time. [Run the comparison or review the results](benchmarks/cache/README.md).
+The [cache benchmark](benchmarks/cache/README.md) asks each model to evolve a generic cache through LRU eviction, expiration, concurrency and request deduplication. It repeats hidden tests under the race detector after every prompt. Agent Debugger supplies model first-token latency, time to first edit, model and tool durations, and token counts. The CLI supplies time to visible output, silence between updates and elapsed time.
+
+Both models passed 15/15 stages. Median first visible output was about 5.5 seconds for each. Median time to first edit was 10.1 seconds for Terra and 17.5 seconds for Astra. [Full results and ranges](benchmarks/cache/README.md#results-2026-12-30).
 
 ### Optional live calculator comparison
 
