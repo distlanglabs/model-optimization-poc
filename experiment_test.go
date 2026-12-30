@@ -1,0 +1,78 @@
+package benchmark
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+type fake struct {
+	t         *testing.T
+	id, dir   string
+	turns     []Interaction
+	snapshots int
+}
+
+func (f *fake) Execute(_ context.Context, w *Workspace, p Prompt) (ExecutionResult, error) {
+	i := len(f.turns)
+	if i == 0 {
+		f.dir = w.Directory
+	}
+	path := filepath.Join(w.Directory, "tasks.txt")
+	b, err := os.ReadFile(path)
+	if err != nil || string(b) != []string{"", "one\n"}[i] || p.Text != []string{"Append one", "Append two"}[i] || w.SessionID != []string{"", f.id}[i] || f.dir != w.Directory {
+		f.t.Fatal("unexpected starting state or prompt")
+	}
+	f.turns = append(f.turns, Interaction{f.id + p.ID, p.Text})
+	if i == 0 || f.id == "teacher" {
+		err = os.WriteFile(path, []byte([]string{"one\n", "one\ntwo\n"}[i]), 0600)
+	}
+	return ExecutionResult{SessionID: f.id, Response: "done"}, err
+}
+func (f *fake) GetSession(_ context.Context, id string) (*Session, error) {
+	f.snapshots++
+	in, out, cost := int64(20), int64(5), 0.01
+	return &Session{id, f.turns, Metrics{Input: &in, Output: &out, CostUSD: &cost}}, nil
+}
+func (f *fake) GetEvaluation(context.Context, string) (*SessionEvaluation, error) {
+	return &SessionEvaluation{"fake", map[string]float64{"verification": 100}}, nil
+}
+
+type fileCheck struct{}
+
+func (fileCheck) Evaluate(_ context.Context, w *Workspace, _ RunRecord) (Evaluation, error) {
+	b, err := os.ReadFile(filepath.Join(w.Directory, "tasks.txt"))
+	return Evaluation{"file", string(b) == "one\ntwo\n"}, err
+}
+func TestExperimentRunsInIsolation(t *testing.T) {
+	project := Project{"v1", map[string]string{"tasks.txt": ""}}
+	prompts := PromptSeries{{"1", "Append one"}, {"2", "Append two"}}
+	var e Experiment
+	agents := []*fake{{t: t, id: "teacher"}, {t: t, id: "student"}}
+	for _, f := range agents {
+		e.Runners = append(e.Runners, Runner{ID: f.id, Harness: f, Debugger: f, Evaluator: fileCheck{}, Project: project, Prompts: prompts})
+	}
+	runs, err := e.Run(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(runs) != 2 || agents[0].dir == agents[1].dir || project.Files["tasks.txt"] != "" {
+		t.Fatal("isolation failure")
+	}
+	for i, r := range runs {
+		f := agents[i]
+		if _, err := os.Stat(f.dir); !os.IsNotExist(err) {
+			t.Fatal("workspace left behind")
+		}
+		m := r.Session.Metrics
+		if len(r.Executions) != 2 || f.snapshots != 1 || *m.Input != 20 || *m.Output != 5 || *m.CostUSD != 0.01 || r.Assessment.Scores["verification"] != 100 || r.Evaluation.Passed != (i == 0) {
+			t.Fatal("unexpected run", r)
+		}
+		for j, x := range r.Executions {
+			if x.SessionID != f.id || x.InteractionID != f.id+prompts[j].ID || x.Prompt != prompts[j] {
+				t.Fatal("wrong execution", x)
+			}
+		}
+	}
+}
