@@ -2,11 +2,15 @@
 
 **How many successful teacher executions does a smaller coding model need to reach 90% of the teacher's success rate on unseen tasks in the same repository, and at what cost?**
 
-The Go runner can compare two agents on a small coding task. Repository specialization, training and held-out evaluation are still proposed experiments.
+The Go runner compares coding agents on a calculator and a [five-stage concurrent cache](benchmarks/cache/README.md). Repository specialization, training and held-out evaluation are still proposed experiments.
 
 ## Start here
 
 With Go 1.21 or later, run `go test ./...` offline. [TestExperimentRunsInIsolation](experiment_test.go) gives two fake agents the same prompts in separate workspaces. Both receive high debugger scores, but only one produces the correct file. See [architecture](ARCHITECTURE.md) for the three interfaces.
+
+### Concurrent cache and latency
+
+The [cache benchmark](benchmarks/cache/README.md) asks each model to evolve a generic cache through LRU eviction, expiration, concurrency and request deduplication. It repeats hidden tests under the race detector after every prompt. Agent Debugger supplies model first-token latency, time to first edit, model and tool durations, and token counts. The CLI supplies time to visible output, silence between updates and elapsed time. [Run the comparison or review the results](benchmarks/cache/README.md).
 
 ### Optional live calculator comparison
 
@@ -17,7 +21,7 @@ TEST_SANDBOX=1 go test -count=1 ./cmd/calculator
 go run ./cmd/calculator -port 4817
 ```
 
-The first command checks the sandbox against an empty file and a reference solution. The second runs [two prompts](cmd/calculator/main.go) per model: implement addition and subtraction, then add multiplication and division with zero handling. Each model gets a fresh directory and continuous session. Independent Go tests run after the second prompt inside Bubblewrap with no network or host home directory.
+The first command checks the sandbox against an empty file and a reference solution. The second runs [two prompts](benchmarks/calculator/calculator.go) per model: implement addition and subtraction, then add multiplication and division with zero handling. Each model gets a fresh directory and continuous session. Independent Go tests run after the second prompt inside Bubblewrap with no network or host home directory.
 
 OpenCode uses its existing local sign-in. Do not put tokens or configuration in this repository. The runner starts a password-protected loopback server with a temporary configuration and limits agent file access to `calculator.go`. With `@distlang/opencode-plugin@0.4.1`, setting `DISTLANG_BIN=/usr/bin/false` in the child processes blocks Distlang CLI authentication and upload, triggering local fallback. This workaround depends on that plugin version. Inference still contacts the model provider. OpenCode and the debugger may retain local sessions. Keep their data private; share only aggregate results.
 

@@ -24,7 +24,7 @@ func (f *fake) Execute(_ context.Context, w *Workspace, p Prompt) (ExecutionResu
 	if err != nil || string(b) != []string{"", "one\n"}[i] || p.Text != []string{"Append one", "Append two"}[i] || w.SessionID != []string{"", f.id}[i] || f.dir != w.Directory {
 		f.t.Fatal("unexpected starting state or prompt")
 	}
-	f.turns = append(f.turns, Interaction{f.id + p.ID, p.Text})
+	f.turns = append(f.turns, Interaction{ID: f.id + p.ID, Prompt: p.Text})
 	if i == 0 || f.id == "teacher" {
 		err = os.WriteFile(path, []byte([]string{"one\n", "one\ntwo\n"}[i]), 0600)
 	}
@@ -42,9 +42,23 @@ func (f *fake) GetEvaluation(context.Context, string) (*SessionEvaluation, error
 
 type fileCheck struct{}
 
+func TestTasksContinueAfterFailedCheck(t *testing.T) {
+	f := &fake{id: "teacher", t: t}
+	r := Runner{ID: f.id, Harness: f, Debugger: f, Project: Project{Files: map[string]string{"tasks.txt": ""}},
+		Tasks: []Task{{Prompt{"1", "Append one"}, fileCheck{}}, {Prompt{"2", "Append two"}, fileCheck{}}},
+	}
+	run, err := r.Run(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if run.Executions[0].Check.Passed || !run.Executions[1].Check.Passed || !run.Evaluation.Passed || f.snapshots != 1 {
+		t.Fatal("checks must see intermediate files independently")
+	}
+}
+
 func (fileCheck) Evaluate(_ context.Context, w *Workspace, _ RunRecord) (Evaluation, error) {
 	b, err := os.ReadFile(filepath.Join(w.Directory, "tasks.txt"))
-	return Evaluation{"file", string(b) == "one\ntwo\n"}, err
+	return Evaluation{Name: "file", Passed: string(b) == "one\ntwo\n"}, err
 }
 func TestExperimentRunsInIsolation(t *testing.T) {
 	project := Project{"v1", map[string]string{"tasks.txt": ""}}

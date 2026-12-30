@@ -22,6 +22,10 @@ type Evaluator interface {
 
 type Prompt struct{ ID, Text string }
 type PromptSeries []Prompt
+type Task struct {
+	Prompt    Prompt
+	Evaluator Evaluator
+}
 type Model struct {
 	Provider, Name, Revision, AdapterChecksum string
 	Pricing                                   *Pricing
@@ -39,13 +43,18 @@ type ExecutionResult struct {
 	Prompt                             Prompt
 	SessionID, InteractionID, Response string
 	Duration                           time.Duration
+	Latency                            Latency
+	Check                              *Evaluation
 }
 type Metrics struct {
 	Input, Output, Cached, Reasoning *int64
 	ReportedUSD, EstimatedUSD        *float64
 	ToolCalls                        int
 }
-type Interaction struct{ ID, Prompt string }
+type Interaction struct {
+	ID, Prompt string
+	Timing     ModelTiming
+}
 type Session struct {
 	ID           string
 	Interactions []Interaction
@@ -58,6 +67,7 @@ type SessionEvaluation struct {
 type Evaluation struct {
 	Name   string
 	Passed bool
+	Checks map[string]bool
 }
 type RunRecord struct {
 	ID, Harness, Revision, Policy string
@@ -75,6 +85,7 @@ type Runner struct {
 	Evaluator Evaluator
 	Project   Project
 	Prompts   PromptSeries
+	Tasks     []Task
 }
 type Experiment struct{ Runners []Runner }
 
@@ -106,10 +117,22 @@ func (r Runner) Run(ctx context.Context) (record RunRecord, err error) {
 			return record, err
 		}
 	}
+	if len(r.Tasks) > 0 && len(r.Prompts) > 0 {
+		return record, errors.New("choose tasks or prompts")
+	}
+	for _, task := range r.Tasks {
+		if task.Evaluator == nil {
+			return record, fmt.Errorf("task %s: missing evaluator", task.Prompt.ID)
+		}
+		r.Prompts = append(r.Prompts, task.Prompt)
+	}
 	if len(r.Prompts) == 0 {
 		return record, errors.New("empty prompt series")
 	}
-	for _, p := range r.Prompts {
+	if r.Evaluator == nil && len(r.Tasks) == 0 {
+		return record, errors.New("missing evaluator")
+	}
+	for i, p := range r.Prompts {
 		if err := ctx.Err(); err != nil {
 			return record, err
 		}
@@ -125,6 +148,14 @@ func (r Runner) Run(ctx context.Context) (record RunRecord, err error) {
 		x.Prompt = p
 		x.Duration = time.Since(start)
 		record.Executions = append(record.Executions, x)
+		if len(r.Tasks) > 0 {
+			check, err := r.Tasks[i].Evaluator.Evaluate(ctx, w, record)
+			if err != nil {
+				return record, fmt.Errorf("check %s: %w", p.ID, err)
+			}
+			record.Executions[i].Check = &check
+			record.Evaluation = check
+		}
 	}
 	record.Session, err = r.Debugger.GetSession(ctx, w.SessionID)
 	if err != nil {
@@ -142,12 +173,15 @@ func (r Runner) Run(ctx context.Context) (record RunRecord, err error) {
 		}
 		seen[v.ID] = true
 		x.InteractionID = v.ID
+		x.Latency.ModelTiming = v.Timing
 	}
 	s.Metrics.EstimatedUSD = record.Model.Pricing.Estimate(s.Metrics)
 	record.Assessment, err = r.Debugger.GetEvaluation(ctx, s.ID)
 	if err != nil {
 		return record, err
 	}
-	record.Evaluation, err = r.Evaluator.Evaluate(ctx, w, record)
+	if r.Evaluator != nil {
+		record.Evaluation, err = r.Evaluator.Evaluate(ctx, w, record)
+	}
 	return record, err
 }

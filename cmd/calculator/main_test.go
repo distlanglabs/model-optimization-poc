@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	bench "github.com/distlanglabs/model-optimization-poc"
+	"github.com/distlanglabs/model-optimization-poc/benchmarks/calculator"
 )
 
 func TestSandbox(t *testing.T) {
@@ -33,7 +34,7 @@ func Divide(a,b int)(int,error){
 		if err := os.WriteFile(filepath.Join(w.Directory, "calculator.go"), []byte(tc.source), 0600); err != nil {
 			t.Fatal(err)
 		}
-		result, err := (goTests{}).Evaluate(context.Background(), w, bench.RunRecord{})
+		result, err := (calculator.Tests{}).Evaluate(context.Background(), w, bench.RunRecord{})
 		if err != nil || result.Passed != tc.pass {
 			t.Fatalf("evaluation: %+v, error: %v", result, err)
 		}
